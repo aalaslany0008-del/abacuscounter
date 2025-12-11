@@ -1,0 +1,1641 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>برمجية العداد الصيني لتعلّم الجمع والطرح</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f8f9fa;
+      margin: 0;
+      padding: 0;
+      direction: rtl;
+    }
+
+    header, nav, footer {
+      background-color: #3399ff;
+      color: white;
+      padding: 10px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header .login-area button {
+      background-color: white;
+      color: #3399ff;
+      border: none;
+      padding: 5px 10px;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+
+    nav {
+      background-color: #2878c8;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;   /* في المنتصف */
+    }
+
+    nav button {
+      background-color: white;
+      color: #0b2e6f;            /* لون غامق */
+      border: none;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: bold;         /* كتابة غامقة */
+    }
+
+    /* القوائم الفرعية لمسار الجمع والطرح */
+    .sub-menu {
+      display: none;
+      text-align: center;
+      margin-top: 5px;
+    }
+
+    .sub-menu button {
+      background-color: #f2f6ff;
+      color: #0b2e6f;
+      border: 1px solid #c0d4ff;
+      padding: 4px 10px;
+      margin: 2px;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: normal;
+    }
+
+    main {
+      padding: 15px;
+      max-width: 1000px;
+      margin: auto;
+      background-color: #ffffff;
+      min-height: 70vh;
+    }
+
+    section { display: none; }
+    section.active { display: block; }
+
+    h1, h2, h3 { color: #2878c8; }
+
+    /* العنوان الرئيسي في المنتصف */
+    h1 { text-align: center; }
+
+    .btn-row {
+      margin-top: 15px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn-row button {
+      padding: 5px 15px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      background-color: #3399ff;
+      color: white;
+    }
+
+    .info-box {
+      background-color: #e9f5ff;
+      border-right: 4px solid #3399ff;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 4px;
+    }
+
+    /* الرسالة الترحيبية */
+    .info-box.welcome {
+      font-family: "Tahoma", Arial, sans-serif;
+      font-size: 18px;
+      font-weight: bold;
+      color: #004466;
+      background-color: #e0f2ff;
+    }
+
+    .small-feedback {
+      margin-top: 5px;
+      font-size: 13px;
+    }
+    .small-feedback.ok   { color: #155724; }
+    .small-feedback.error{ color: #721c24; }
+
+    .exercise-row {
+      margin-bottom: 8px;
+    }
+    .exercise-row input {
+      width: 80px;
+      padding: 3px;
+      margin-right: 5px;
+    }
+
+    .contact-wrapper {
+      margin-top: 35px;  /* مسافة بين الأهداف وتواصل معنا */
+      border-top: 1px solid #ddd;
+      padding-top: 15px;
+    }
+
+    .contact-form {
+      margin-top: 10px;
+      display: none; /* تظهر عند الضغط على الزر */
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      margin-bottom: 8px;
+      padding: 5px;
+      box-sizing: border-box;
+    }
+
+    .contact-form button {
+      background-color: #3399ff;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* العداد التفاعلي */
+    .abacus-wrapper {
+      margin: 20px 0;
+    }
+
+    .abacus {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .abacus-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .abacus-label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .abacus-beads {
+      width: 40px;
+      height: 220px;
+      border: 2px solid #555;
+      border-radius: 4px;
+      background-color: #f0f0f0;
+      padding-top: 5px;
+      padding-bottom: 5px;
+    }
+
+    .bead {
+      width: 30px;
+      height: 15px;
+      background-color: #ffcc66;
+      border-radius: 10px;
+      margin: 4px auto;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+
+    /* الخرزة العلوية (5) تبقى حمراء */
+    .bead.top {
+      background-color: #ff3333;
+      margin-bottom: 40px; /* مسافة بين العلوية والسفلية */
+    }
+
+    /* السفلية تتحرك للأعلى */
+    .bead.active {
+      transform: translateY(-8px);
+      background-color: #ffb347;
+    }
+
+    /* العلوية تتحرك للأسفل وتظل حمراء */
+    .bead.top.active {
+      transform: translateY(8px);
+      background-color: #ff3333;
+    }
+
+    .timer {
+      margin: 10px 0;
+      font-weight: bold;
+      color: #d9534f;
+    }
+
+    .feedback {
+      margin: 10px 0;
+      padding: 8px;
+      border-radius: 4px;
+    }
+    .feedback.ok {
+      background-color: #e6ffed;
+      border-right: 4px solid #28a745;
+      color: #155724;
+    }
+    .feedback.slow {
+      background-color: #fff3cd;
+      border-right: 4px solid #ffc107;
+      color: #856404;
+    }
+    .feedback.error {
+      background-color: #f8d7da;
+      border-right: 4px solid #dc3545;
+      color: #721c24;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 6px;
+      text-align: center;
+    }
+    th { background-color: #e9f5ff; }
+
+    footer {
+      text-align: center;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    /* زر إنهاء ثابت أسفل يسار */
+    .exit-container {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      z-index: 1000;
+    }
+    .exit-container button {
+      background-color: #ff00aa;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+	
+	/* خلفية شفافة لمربع الحوار */
+.exit-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: none;              /* مخفي افتراضيًا */
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+/* صندوق مربع الحوار */
+.exit-modal {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  min-width: 260px;
+  max-width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 10px rgba(0,0,0,0.25);
+}
+
+/* زر الإغلاق (إكس) */
+.exit-modal .close-x {
+  position: absolute;
+  top: 8px;
+  left: 10px;   /* لأن الموقع RTL، الإكس في اليسار */
+  font-size: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* أزرار مربع الحوار يمكن أن تعتمد على نفس تنسيق .btn-row button */
+.exit-modal .btn-row button {
+  min-width: 90px;
+}
+
+/* خلفية شفافة لمربع حوار تسجيل الدخول */
+.login-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  display: none;              /* مخفي افتراضيًا */
+  justify-content: center;
+  align-items: center;
+  z-index: 2000;
+}
+
+/* صندوق مربع الحوار */
+.login-modal {
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  min-width: 260px;
+  max-width: 90%;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 0 10px rgba(0,0,0,0.25);
+}
+
+/* زر الإغلاق (إكس) */
+.login-modal .close-x {
+  position: absolute;
+  top: 8px;
+  left: 10px;   /* لأن الموقع RTL، الإكس في اليسار */
+  font-size: 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+/* تنسيق حقول نموذج الدخول */
+.login-modal input {
+  width: 100%;
+  margin: 6px 0;
+  padding: 6px;
+  box-sizing: border-box;
+}
+
+/* أزرار مربع الحوار تستخدم نفس نمط أزرار البرمجية */
+.login-modal .btn-row button {
+  min-width: 90px;
+}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="title-area">
+    <strong>برمجية العداد الصيني لتعلّم الجمع والطرح</strong>
+  </div>
+  <div class="login-area">
+     <button onclick="openLoginDialog()">
+     تسجيل الدخول
+     </button>
+  </div>
+</header>
+
+<nav>
+  <button onclick="showSection('home')">الرئيسية</button>
+  <button onclick="showSection('about-abacus')">عن العداد</button>
+  <button onclick="openAddMenu()">مسار الجمع</button>
+  <button onclick="openSubMenu()">مسار الطرح</button>
+  <button onclick="showSection('final-test')">التقويم الختامي</button>
+  <button onclick="showSection('results')">النتائج النهائية</button>
+  <button onclick="showSection('about-us')">من نحن</button>
+  <button onclick="showSection('guide')">دليل المعلم وولي الأمر</button>
+</nav>
+
+<!-- القوائم الفرعية لمسار الجمع والطرح -->
+<div id="add-menu" class="sub-menu">
+  <button onclick="showSection('add-friends')">قواعد الجمع</button>
+  <button onclick="showSection('add-concept')">مفهوم الجمع</button>
+  <button onclick="showSection('add-exercises')">تمارين الجمع</button>
+  <button onclick="showSection('add-test')">اختبار الجمع</button>
+</div>
+
+<div id="sub-menu" class="sub-menu">
+  <button onclick="showSection('sub-friends')">قواعد الطرح</button>
+  <button onclick="showSection('sub-concept')">مفهوم الطرح</button>
+  <button onclick="showSection('sub-exercises')">تمارين الطرح</button>
+  <button onclick="showSection('sub-test')">اختبار الطرح</button>
+</div>
+
+<main>
+
+  <!-- 1) الصفحة الرئيسية -->
+  <section id="home" class="active">
+    <h1>برنامج تعلّم الجمع والطرح باستخدام العداد الصيني (Abacus)</h1>
+
+    <!-- الصورة الأولى (تحت العنوان) -->
+	<div style="text-align:center; margin:15px 0;">
+  <img src="abacus_kidz.jpg" style="width:400px;">
+</div>
+
+
+<!-- الرسالة الترحيبية -->
+    <div class="info-box welcome">
+      مرحبًا بك في برنامج تعلّم الحساب باستخدام العداد الصيني. يساعدك هذا البرنامج على فهم الأعداد
+      وتمثيلها بطريقة بصرية وتفاعلية، ثم تعلّم مهارات الجمع والطرح تدريجيًا من خلال أنشطة وتمارين
+      تنمّي التفكير الرياضي والحساب الذهني بطريقة ممتعة ومنظَّمة.
+    </div>
+
+<!-- الصورة الثانية (تحت العبارة الترحيبية) -->
+<div style="text-align:center; margin:15px 0;">
+  <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgyVgt4l0EuhK0_xnMYexGoyoz-XaErHJ2pd7UXanL2cHKLiHpIuVJtMWZZsw2rLzAM5nACehR0vrbUDIgPOy_inAYfEB9aLYrXmWHLilJqFqMwYKrR7PIPhNMx4xFPxDK7EF6gCIQa-K8-/s1600/%D8%B3%D9%88%D8%B1%D9%88%D8%A8%D8%A7%D9%86.png" style="width:400px;">
+</div>
+
+    <h3>هدف البرمجية</h3>
+    <ul>
+      <li>تنمية الفهم المفاهيمي للأعداد وتمثيلها بصريًا باستخدام العداد الصيني.</li>
+      <li>تطوير مهارات الحساب الذهني تدريجيًا بعد التدرّب على العداد.</li>
+      <li>الانتقال من التعلم الحسي إلى التعلم المجرّد في عمليات الجمع والطرح.</li>
+      <li>تقليل العبء المعرفي من خلال عرض منظم وواضح للأعداد والعمليات.</li>
+    </ul>
+
+    <h3>الأهداف التعليمية التفصيلية</h3>
+    <ul>
+      <li>تمثيل الأعداد ذات منزلة واحدة ومنزلتين وثلاث منازل باستخدام العداد.</li>
+      <li>إجراء عمليات الجمع باستخدام قواعد أصدقاء الخمسة.</li>
+      <li>إجراء عمليات الطرح باستخدام قواعد أصدقاء الطرح.</li>
+      <li>حل مسائل الجمع والطرح ذهنيًا دون الاعتماد على العداد.</li>
+      <li>تحسين سرعة الحل مع الحفاظ على الدقة.</li>
+    </ul>
+
+    <!-- تواصل معنا أسفل الصفحة -->
+    <div class="contact-wrapper">
+      <button onclick="toggleContactForm()">تواصل معنا</button>
+      <div id="contact-form" class="contact-form">
+        <input type="text" placeholder="الاسم">
+        <input type="email" placeholder="البريد الإلكتروني">
+        <textarea rows="3" placeholder="رسالتك"></textarea>
+        <button type="button">إرسال</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('about-abacus')">التالي</button>
+    </div>
+  </section>
+
+  <!-- 2) عن العداد -->
+  <section id="about-abacus">
+    <h2>تعرّف على العداد الصيني</h2>
+    <p>
+      العداد الصيني أداة حسابية تساعدك على فهم الأعداد بطريقة بصرية. يتكوّن من:
+    </p>
+    <ul>
+      <li>خرزة علوية قيمتها 5.</li>
+      <li>خرزات سفلية قيمة كل منها 1.</li>
+      <li>أعمدة تمثّل الآحاد والعشرات والمئات.</li>
+    </ul>
+	 <h3>  abacus العداد الصيني</h3>
+    <ul>
+      <li>:العداد الصيني:<br> 
+        <a href="https://share.google/1bCVkg0XZxlaUCCbM" target="_blank">
+          فتح الفيديو
+        </a>
+      </li>
+	  
+      <h3>فيديو مكونات العداد :</h3>
+	  <video width="400" controls>
+  <source src="abacus1.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+
+      <h3>فيديو تمثيل الأعداد على العداد :</h3>
+	  <video width="400" controls>
+  <source src="abacus2.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+    </ul>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <p>جرّب تحريك الخرزات للتعرّف على شكل العداد.</p>
+      <div class="abacus">
+        <!-- آحاد -->
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <!-- عشرات -->
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <!-- مئات -->
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>نشاط تمثيل الأعداد</h3>
+    <p>استخدم العداد التفاعلي لتمثيل الأعداد التالية:</p>
+    <ul>
+      <li>منزلة واحدة: 7 ، 5</li>
+      <li>منزلتان: 23 ، 48</li>
+      <li>ثلاث منازل: 135 ، 209</li>
+    </ul>
+
+    <div class="btn-row">
+      <button onclick="openAddMenu(); showSection('add-friends');">التالي (مسار الجمع)</button>
+    </div>
+  </section>
+
+  <!-- 3) قواعد أصدقاء الجمع -->
+  <section id="add-friends">
+    <h2>قواعد أصدقاء الجمع على العداد الصيني</h2>
+    <p>
+      في هذه الصفحة ستتعلّم قواعد أصدقاء الجمع، وهي طريقة ذكية لاستخدام خرزة الخمسة لتسهيل عملية الجمع.
+    </p>
+
+    <h3>فيديو شرح القواعد</h3>
+	<video width="400" controls>
+  <source src="abacus3.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+
+    <h3>قواعد أصدقاء الجمع</h3>
+    <ul>
+      <li>+1 = +5 − 4</li>
+      <li>+2 = +5 − 3</li>
+      <li>+3 = +5 − 2</li>
+      <li>+4 = +5 − 1</li>
+    </ul>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <p>استخدم العداد لتطبيق القواعد قبل حل الأسئلة.</p>
+      <div class="abacus">
+        <!-- آحاد -->
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <!-- عشرات -->
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <!-- مئات -->
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>نشاط – طبّق القواعد واكتب الناتج</h3>
+    <div class="exercise-row">
+      8 + 4 =
+      <input id="ex_add_f1" type="number">
+      <button onclick="checkExercise('ex_add_f1',12,'fb_add_f1')">تحقق</button>
+      <span id="fb_add_f1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      6 + 3 =
+      <input id="ex_add_f2" type="number">
+      <button onclick="checkExercise('ex_add_f2',9,'fb_add_f2')">تحقق</button>
+      <span id="fb_add_f2" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      7 + 2 =
+      <input id="ex_add_f3" type="number">
+      <button onclick="checkExercise('ex_add_f3',9,'fb_add_f3')">تحقق</button>
+      <span id="fb_add_f3" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      9 + 1 =
+      <input id="ex_add_f4" type="number">
+      <button onclick="checkExercise('ex_add_f4',10,'fb_add_f4')">تحقق</button>
+      <span id="fb_add_f4" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('add-concept')">التالي</button>
+    </div>
+  </section>
+
+  <!-- 4) مفهوم الجمع -->
+  <section id="add-concept">
+    <h2>مفهوم الجمع</h2>
+    <p>الجمع يعني إضافة عدد إلى عدد آخر.</p>
+
+    <h3>فيديو شرح مفهوم الجمع</h3>
+	<video width="400" controls>
+  <source src="abacus4.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <p>مثّل الأعداد على العداد ثم احسب الناتج.</p>
+      <div class="abacus">
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>نشاط مع العداد</h3>
+    <div class="exercise-row">
+      4 + 3 =
+      <input id="ex_add_c1" type="number">
+      <button onclick="checkExercise('ex_add_c1',7,'fb_add_c1')">تحقق</button>
+      <span id="fb_add_c1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      14 + 6 =
+      <input id="ex_add_c2" type="number">
+      <button onclick="checkExercise('ex_add_c2',20,'fb_add_c2')">تحقق</button>
+      <span id="fb_add_c2" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      123 + 32 =
+      <input id="ex_add_c3" type="number">
+      <button onclick="checkExercise('ex_add_c3',155,'fb_add_c3')">تحقق</button>
+      <span id="fb_add_c3" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('add-exercises')">التالي</button>
+    </div>
+  </section>
+
+  <!-- 5) تمارين الجمع -->
+  <section id="add-exercises">
+    <h2>تمارين الجمع</h2>
+    <p>استخدم العداد التفاعلي للتدرّب على المسائل التالية، ثم اكتب الناتج وتحقّق من إجابتك.</p>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <div class="abacus">
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>منزلة واحدة</h3>
+    <div class="exercise-row">
+      4 + 5 =
+      <input id="ex_add_e1" type="number">
+      <button onclick="checkExercise('ex_add_e1',9,'fb_add_e1')">تحقق</button>
+      <span id="fb_add_e1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      3 + 2 =
+      <input id="ex_add_e2" type="number">
+      <button onclick="checkExercise('ex_add_e2',5,'fb_add_e2')">تحقق</button>
+      <span id="fb_add_e2" class="small-feedback"></span>
+    </div>
+
+    <h3>منزلتان</h3>
+    <div class="exercise-row">
+      23 + 15 =
+      <input id="ex_add_e3" type="number">
+      <button onclick="checkExercise('ex_add_e3',38,'fb_add_e3')">تحقق</button>
+      <span id="fb_add_e3" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      40 + 27 =
+      <input id="ex_add_e4" type="number">
+      <button onclick="checkExercise('ex_add_e4',67,'fb_add_e4')">تحقق</button>
+      <span id="fb_add_e4" class="small-feedback"></span>
+    </div>
+
+    <h3>ثلاث منازل</h3>
+    <div class="exercise-row">
+      120 + 35 =
+      <input id="ex_add_e5" type="number">
+      <button onclick="checkExercise('ex_add_e5',155,'fb_add_e5')">تحقق</button>
+      <span id="fb_add_e5" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      245 + 130 =
+      <input id="ex_add_e6" type="number">
+      <button onclick="checkExercise('ex_add_e6',375,'fb_add_e6')">تحقق</button>
+      <span id="fb_add_e6" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('add-test')">التالي (اختبار الجمع)</button>
+    </div>
+  </section>
+
+  <!-- 6) اختبار الجمع -->
+  <section id="add-test">
+    <h2>اختبار الجمع (حساب ذهني)</h2>
+    <p>في هذا الاختبار نركّز على الحل الذهني دون استخدام العداد.</p>
+
+    <div id="add-test-area">
+      <p><strong>السؤال الحالي:</strong> <span id="add-question-text"></span></p>
+      <div class="timer">الوقت للسؤال: <span id="add-question-time">0</span> ثانية</div>
+      <input type="number" id="add-answer-input" placeholder="اكتب إجابتك هنا">
+      <div class="btn-row">
+        <button onclick="submitAddTestAnswer()">تأكيد الإجابة</button>
+        <button onclick="startAddTest()">إعادة الاختبار من البداية</button>
+      </div>
+      <div id="add-feedback" class="feedback" style="display:none;"></div>
+      <p>السؤال رقم: <span id="add-question-index"></span> من 4</p>
+    </div>
+  </section>
+
+  <!-- 7) قواعد أصدقاء الطرح -->
+  <section id="sub-friends">
+    <h2>قواعد أصدقاء الطرح</h2>
+    <p>
+      تساعدك هذه القواعد على تنفيذ الطرح عندما لا تتوفّر خرزات كافية في الجزء السفلي من العداد.
+    </p>
+
+    <h3>فيديو شرح القواعد</h3>
+	<video width="400" controls>
+  <source src="abacus5.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+
+    <h3>قواعد أصدقاء الطرح</h3>
+    <ul>
+      <li>-1 = -5 + 4</li>
+      <li>-2 = -5 + 3</li>
+      <li>-3 = -5 + 2</li>
+      <li>-4 = -5 + 1</li>
+    </ul>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <p>استخدم العداد لتطبيق قواعد الطرح.</p>
+      <div class="abacus">
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>نشاط – طبّق القواعد واكتب الناتج</h3>
+    <div class="exercise-row">
+      13 − 4 =
+      <input id="ex_sub_f1" type="number">
+      <button onclick="checkExercise('ex_sub_f1',9,'fb_sub_f1')">تحقق</button>
+      <span id="fb_sub_f1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      16 − 7 =
+      <input id="ex_sub_f2" type="number">
+      <button onclick="checkExercise('ex_sub_f2',9,'fb_sub_f2')">تحقق</button>
+      <span id="fb_sub_f2" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      14 − 8 =
+      <input id="ex_sub_f3" type="number">
+      <button onclick="checkExercise('ex_sub_f3',6,'fb_sub_f3')">تحقق</button>
+      <span id="fb_sub_f3" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      12 − 9 =
+      <input id="ex_sub_f4" type="number">
+      <button onclick="checkExercise('ex_sub_f4',3,'fb_sub_f4')">تحقق</button>
+      <span id="fb_sub_f4" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('sub-concept')">التالي</button>
+    </div>
+  </section>
+
+  <!-- 8) مفهوم الطرح -->
+  <section id="sub-concept">
+    <h2>مفهوم الطرح</h2>
+    <p>الطرح يعني إزالة جزء من العدد.</p>
+
+    <h3>فيديو شرح مفهوم الطرح</h3>
+	<video width="400" controls>
+  <source src="abacus6.mp4" type="video/mp4">
+  متصفحك لا يدعم تشغيل الفيديو.
+</video>
+</video>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <div class="abacus">
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>نشاط مع العداد</h3>
+    <div class="exercise-row">
+      9 − 3 =
+      <input id="ex_sub_c1" type="number">
+      <button onclick="checkExercise('ex_sub_c1',6,'fb_sub_c1')">تحقق</button>
+      <span id="fb_sub_c1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      25 − 10 =
+      <input id="ex_sub_c2" type="number">
+      <button onclick="checkExercise('ex_sub_c2',15,'fb_sub_c2')">تحقق</button>
+      <span id="fb_sub_c2" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      143 − 23 =
+      <input id="ex_sub_c3" type="number">
+      <button onclick="checkExercise('ex_sub_c3',120,'fb_sub_c3')">تحقق</button>
+      <span id="fb_sub_c3" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('sub-exercises')">التالي</button>
+    </div>
+  </section>
+
+  <!-- 9) تمارين الطرح -->
+  <section id="sub-exercises">
+    <h2>تمارين الطرح</h2>
+    <p>استخدم العداد التفاعلي للتدرّب على المسائل التالية، ثم اكتب الناتج وتحقّق من إجابتك.</p>
+
+    <div class="abacus-wrapper">
+      <h3>العداد الصيني التفاعلي</h3>
+      <div class="abacus">
+        <div class="abacus-column">
+          <div class="abacus-label">الآحاد</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">العشرات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+        <div class="abacus-column">
+          <div class="abacus-label">المئات</div>
+          <div class="abacus-beads">
+            <div class="bead top" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+            <div class="bead" onclick="toggleBead(this)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>منزلة واحدة</h3>
+    <div class="exercise-row">
+      9 − 3 =
+      <input id="ex_sub_e1" type="number">
+      <button onclick="checkExercise('ex_sub_e1',6,'fb_sub_e1')">تحقق</button>
+      <span id="fb_sub_e1" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      8 − 2 =
+      <input id="ex_sub_e2" type="number">
+      <button onclick="checkExercise('ex_sub_e2',6,'fb_sub_e2')">تحقق</button>
+      <span id="fb_sub_e2" class="small-feedback"></span>
+    </div>
+
+    <h3>منزلتان</h3>
+    <div class="exercise-row">
+      45 − 20 =
+      <input id="ex_sub_e3" type="number">
+      <button onclick="checkExercise('ex_sub_e3',25,'fb_sub_e3')">تحقق</button>
+      <span id="fb_sub_e3" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      60 − 15 =
+      <input id="ex_sub_e4" type="number">
+      <button onclick="checkExercise('ex_sub_e4',45,'fb_sub_e4')">تحقق</button>
+      <span id="fb_sub_e4" class="small-feedback"></span>
+    </div>
+
+    <h3>ثلاث منازل</h3>
+    <div class="exercise-row">
+      200 − 30 =
+      <input id="ex_sub_e5" type="number">
+      <button onclick="checkExercise('ex_sub_e5',170,'fb_sub_e5')">تحقق</button>
+      <span id="fb_sub_e5" class="small-feedback"></span>
+    </div>
+    <div class="exercise-row">
+      350 − 140 =
+      <input id="ex_sub_e6" type="number">
+      <button onclick="checkExercise('ex_sub_e6',210,'fb_sub_e6')">تحقق</button>
+      <span id="fb_sub_e6" class="small-feedback"></span>
+    </div>
+
+    <div class="btn-row">
+      <button onclick="showSection('sub-test')">التالي (اختبار الطرح)</button>
+    </div>
+  </section>
+
+  <!-- 10) اختبار الطرح -->
+  <section id="sub-test">
+    <h2>اختبار الطرح (حساب ذهني)</h2>
+    <p>في هذا الاختبار نركّز على الحل الذهني دون استخدام العداد.</p>
+
+    <div id="sub-test-area">
+      <p><strong>السؤال الحالي:</strong> <span id="sub-question-text"></span></p>
+      <div class="timer">الوقت للسؤال: <span id="sub-question-time">0</span> ثانية</div>
+      <input type="number" id="sub-answer-input" placeholder="اكتب إجابتك هنا">
+      <div class="btn-row">
+        <button onclick="submitSubTestAnswer()">تأكيد الإجابة</button>
+        <button onclick="startSubTest()">إعادة الاختبار من البداية</button>
+      </div>
+      <div id="sub-feedback" class="feedback" style="display:none;"></div>
+      <p>السؤال رقم: <span id="sub-question-index"></span> من 4</p>
+    </div>
+  </section>
+
+  <!-- 11) الاختبار النهائي -->
+  <section id="final-test">
+    <h2>الاختبار النهائي</h2>
+    <p>هذا الاختبار يقيس مستوى إتقانك لمهارات الجمع والطرح ذهنيًا بعد استخدام العداد.</p>
+
+    <div id="final-test-area">
+      <p><strong>السؤال الحالي:</strong> <span id="final-question-text"></span></p>
+      <div class="timer">الوقت للسؤال: <span id="final-question-time">0</span> ثانية</div>
+      <input type="number" id="final-answer-input" placeholder="اكتب إجابتك هنا">
+      <div class="btn-row">
+        <button onclick="submitFinalTestAnswer()">تأكيد الإجابة</button>
+        <button onclick="startFinalTest()">إعادة الاختبار النهائي</button>
+      </div>
+      <div id="final-feedback" class="feedback" style="display:none;"></div>
+      <p>السؤال رقم: <span id="final-question-index"></span> من 6</p>
+    </div>
+  </section>
+
+  <!-- 12) النتائج النهائية -->
+  <section id="results">
+    <h2>النتائج النهائية لمستوى الطالب</h2>
+    <p>يُعرض هنا أداء الطالب في أسئلة الاختبار النهائي من حيث الدقة والسرعة.</p>
+
+    <table>
+      <thead>
+      <tr>
+        <th>رقم السؤال</th>
+        <th>نوع العملية</th>
+        <th>نص السؤال</th>
+        <th>إجابة الطالب</th>
+        <th>الإجابة الصحيحة</th>
+        <th>زمن الحل (ثانية)</th>
+        <th>الحالة</th>
+      </tr>
+      </thead>
+      <tbody id="results-table-body"></tbody>
+    </table>
+
+    <div id="results-summary" class="info-box" style="display:none;"></div>
+  </section>
+
+  <!-- 13) دليل المعلم وولي الأمر -->
+  <section id="guide">
+    <h2>دليل المعلم وولي الأمر</h2>
+    <ul>
+      <li>اجعل جلسة التعلّم من 15–20 دقيقة في المرة الواحدة.</li>
+      <li>شجّع الطفل على الشرح بصوته لما يقوم به على العداد.</li>
+      <li>ابدأ بالتمثيل المحسوس على العداد، ثم انتقل تدريجيًا إلى الحل الذهني.</li>
+      <li>إذا كانت الإجابات صحيحة ولكن زمن الحل طويل، ركّز على تمارين السرعة.</li>
+      <li>إذا ظهرت أخطاء متكررة، عُد إلى صفحات عن العداد وقواعد أصدقاء الجمع والطرح.</li>
+    </ul>
+  </section>
+  
+  <section id="about-us">
+  <h2>من نحن</h2>
+
+  <div class="info-box">
+    <p>
+      تم إعداد هذه البرمجية التعليمية بوصفها
+      <strong>التكليف الرابع</strong>
+      في مقرر <strong>لغة البرمجة التعليمية</strong>
+      تحت إشراف الدكتورة <strong>رنا شاهيني</strong>.
+    </p>
+    <p>
+      قام بتطوير هذه البرمجية الطالبتان:
+    </p>
+    <ul>
+      <li>حنان غفير المالكي – الرقم الجامعي: 2501598</li>
+      <li>عفاف عفينان العصلاني – الرقم الجامعي: 2503644</li>
+    </ul>
+  </div>
+
+  <h3>نبذة عن البرمجية</h3>
+  <p>
+    تم تطوير هذه البرمجية التعليمية بهدف دعم تعلّم مهارات الجمع والطرح
+    باستخدام العداد الصيني (Abacus)، للفئة العمرية من 7 إلى 12 سنة، 
+    ضمن توجهات توظيف التقنيات التربوية في تعليم الرياضيات.
+  </p>
+
+  <h3>الرؤية</h3>
+  <p>
+    تقديم بيئة تعلم رقمية تفاعلية تساعد المتعلمين على الانتقال من التمثيل 
+    المحسوس إلى الحساب الذهني، وتنمّي لديهم الثقة بقدراتهم الرياضية.
+  </p>
+
+  <h3>رسالتنا</h3>
+  <p>
+    تصميم أنشطة رقمية مبسطة، تراعي خصائص المتعلمين في هذه المرحلة العمرية، 
+    وتدمج بين اللعب والتعلّم، بما يعزز الفهم الحقيقي لمفهوم العدد وعمليات الجمع والطرح.
+  </p>
+
+  <h3>الفئة المستهدفة</h3>
+  <ul>
+    <li>الطلاب والطالبات في المرحلة الابتدائية (7–12 سنة).</li>
+    <li>معلمو ومعلمات الرياضيات في المرحلة الابتدائية.</li>
+    <li>أولياء الأمور الراغبون في دعم أبنائهم في تنمية مهارات الحساب الذهني.</li>
+  </ul>
+
+  <h3>عن فكرة العمل</h3>
+  <p>
+    تم إعداد هذه البرمجية في إطار مشروع تطبيقي في مجال تقنيات التعليم،
+    وتهدف إلى توظيف مبادئ التصميم التعليمي والحمل المعرفي في بناء برمجيات 
+    تعليمية تفاعلية في الرياضيات.
+  </p>
+
+  <h3>للتواصل</h3>
+  <p>
+    في حال وجود ملاحظات أو مقترحات تطويرية، يُرجى استخدام نموذج 
+    <strong>تواصل معنا</strong> في الصفحة الرئيسية، أو إضافة بريد إلكتروني
+    للمعلمة أو المصمّم عند النشر الفعلي للبرمجية.
+  </p>
+</section>
+
+</main>
+
+<footer>
+  برمجية تعلم الجمع والطرح بالعداد الصيني – للفئة العمرية 7–12 سنة
+</footer>
+
+<!-- مربع حوار تسجيل الدخول -->
+<div id="login-modal-overlay" class="login-modal-overlay">
+  <div class="login-modal">
+    <!-- زر الإغلاق (إكس) -->
+    <span class="close-x" onclick="closeLoginDialog()">×</span>
+
+    <h3>تسجيل الدخول</h3>
+    <p>هذا نموذج تجريبي لتسجيل الدخول، لا يتم حفظ البيانات فعليًا.</p>
+
+    <input type="text" id="login-name" placeholder="اسم المستخدم">
+    <input type="password" id="login-pass" placeholder="كلمة المرور">
+
+    <div class="btn-row" style="justify-content: center; margin-top: 15px;">
+      <button onclick="submitLoginForm()">موافق</button>
+      <button onclick="closeLoginDialog()">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- زر إنهاء ثابت -->
+<div class="exit-container">
+<button onclick="openExitDialog()">
+    إنهاء
+  </button>
+</div>
+
+<!-- مربع حوار إنهاء البرمجية -->
+<div id="exit-modal-overlay" class="exit-modal-overlay">
+  <div class="exit-modal">
+    <!-- زر الإغلاق (إكس) -->
+    <span class="close-x" onclick="closeExitDialog()">×</span>
+
+    <h3>إنهاء البرمجية</h3>
+    <p>هل أنتِ متأكدة أنك تريدين إنهاء البرمجية؟</p>
+
+    <div class="btn-row" style="justify-content: center; margin-top: 15px;">
+      <button onclick="confirmExit()">نعم، إنهاء</button>
+      <button onclick="closeExitDialog()">تراجع</button>
+    </div>
+  </div>
+</div>
+
+<!-- صوت تحريك الخرزات: ضعي ملف click.mp3 بجانب ملف abacus.html -->
+<audio id="bead-sound">
+  <source src="click.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  /* إظهار/إخفاء الأقسام وإخفاء القوائم الفرعية */
+  function showSection(id) {
+    const sections = document.querySelectorAll('main section');
+    sections.forEach(sec => sec.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+
+    // إخفاء القوائم الفرعية عند الانتقال العادي
+    const addMenu = document.getElementById('add-menu');
+    const subMenu = document.getElementById('sub-menu');
+    if (addMenu) addMenu.style.display = addMenu.style.display;
+    if (subMenu) subMenu.style.display = subMenu.style.display;
+  }
+
+  /* فتح قائمة مسار الجمع */
+  function openAddMenu() {
+    showSection('add-friends');
+    const addMenu = document.getElementById('add-menu');
+    const subMenu = document.getElementById('sub-menu');
+    if (subMenu) subMenu.style.display = 'none';
+    if (addMenu) {
+      addMenu.style.display = (addMenu.style.display === 'block') ? 'none' : 'block';
+    }
+  }
+
+  /* فتح قائمة مسار الطرح */
+  function openSubMenu() {
+    showSection('sub-friends');
+    const addMenu = document.getElementById('add-menu');
+    const subMenu = document.getElementById('sub-menu');
+    if (addMenu) addMenu.style.display = 'none';
+    if (subMenu) {
+      subMenu.style.display = (subMenu.style.display === 'block') ? 'none' : 'block';
+    }
+  }
+
+  /* تواصل معنا */
+  function toggleContactForm() {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+    form.style.display = (form.style.display === 'block') ? 'none' : 'block';
+  }
+
+  /* العداد + الصوت */
+  function toggleBead(bead) {
+    bead.classList.toggle('active');
+    const audio = document.getElementById('bead-sound');
+    if (audio) {
+      audio.currentTime = 0;
+      audio.play().catch(function(){});
+    }
+  }
+
+  /* التحقق من التمارين (صحيح/خطأ) */
+  function checkExercise(inputId, correctValue, feedbackId) {
+    const input = document.getElementById(inputId);
+    const fb = document.getElementById(feedbackId);
+    if (!input || !fb) return;
+    const user = Number(input.value);
+    if (user === correctValue) {
+      fb.textContent = 'إجابة صحيحة ✔';
+      fb.className = 'small-feedback ok';
+    } else {
+      fb.textContent = 'إجابة غير صحيحة ✖';
+      fb.className = 'small-feedback error';
+    }
+  }
+
+  /* اختبار الجمع */
+  const addQuestions = [
+    { text: '8 + 7 = ?',   answer: 15 },
+    { text: '34 + 15 = ?', answer: 49 },
+    { text: '120 + 45 = ?',answer: 165 },
+    { text: '215 + 130 = ?',answer: 345 }
+  ];
+  let addCurrentIndex = 0;
+  let addTimerInterval = null;
+  let addStartTime = null;
+  const ADD_TIME_LIMIT = 60;
+
+  function startAddTest() {
+    addCurrentIndex = 0;
+    showAddQuestion();
+  }
+
+  function showAddQuestion() {
+    clearInterval(addTimerInterval);
+    const q = addQuestions[addCurrentIndex];
+    document.getElementById('add-question-text').textContent = q.text;
+    document.getElementById('add-answer-input').value = '';
+    document.getElementById('add-question-index').textContent = addCurrentIndex + 1;
+    document.getElementById('add-question-time').textContent = '0';
+    document.getElementById('add-feedback').style.display = 'none';
+
+    addStartTime = Date.now();
+    addTimerInterval = setInterval(function () {
+      const elapsed = Math.floor((Date.now() - addStartTime) / 1000);
+      document.getElementById('add-question-time').textContent = elapsed;
+    }, 500);
+  }
+
+  function submitAddTestAnswer() {
+    const userAnswer = Number(document.getElementById('add-answer-input').value);
+    const q = addQuestions[addCurrentIndex];
+    const fb = document.getElementById('add-feedback');
+    const elapsed = Math.floor((Date.now() - addStartTime) / 1000);
+    clearInterval(addTimerInterval);
+
+    fb.style.display = 'block';
+
+    if (userAnswer === q.answer) {
+      if (elapsed <= ADD_TIME_LIMIT) {
+        fb.textContent = 'رائع لقد اتقنت المهارة (إجابة صحيحة ضمن 60 ثانية).';
+        fb.className = 'feedback ok';
+      } else {
+        fb.textContent = 'إجابتك صحيحة ولكن تدرب على سرعة الحل (تجاوزت 60 ثانية).';
+        fb.className = 'feedback slow';
+      }
+    } else {
+      fb.textContent = 'للأسف اجابتك خاطئة. راجع طريقة الحل الصحيح.';
+      fb.className = 'feedback error';
+    }
+
+    if (addCurrentIndex < addQuestions.length - 1) {
+      addCurrentIndex++;
+      setTimeout(showAddQuestion, 2000);
+    } else {
+      setTimeout(() => alert('انتهى اختبار الجمع.'), 2000);
+    }
+  }
+
+  /* اختبار الطرح */
+  const subQuestions = [
+    { text: '9 − 4 = ?',   answer: 5 },
+    { text: '50 − 25 = ?', answer: 25 },
+    { text: '130 − 45 = ?',answer: 85 },
+    { text: '300 − 120 = ?',answer: 180 }
+  ];
+  let subCurrentIndex = 0;
+  let subTimerInterval = null;
+  let subStartTime = null;
+  const SUB_TIME_LIMIT = 60;
+
+  function startSubTest() {
+    subCurrentIndex = 0;
+    showSubQuestion();
+  }
+
+  function showSubQuestion() {
+    clearInterval(subTimerInterval);
+    const q = subQuestions[subCurrentIndex];
+    document.getElementById('sub-question-text').textContent = q.text;
+    document.getElementById('sub-answer-input').value = '';
+    document.getElementById('sub-question-index').textContent = subCurrentIndex + 1;
+    document.getElementById('sub-question-time').textContent = '0';
+    document.getElementById('sub-feedback').style.display = 'none';
+
+    subStartTime = Date.now();
+    subTimerInterval = setInterval(function () {
+      const elapsed = Math.floor((Date.now() - subStartTime) / 1000);
+      document.getElementById('sub-question-time').textContent = elapsed;
+    }, 500);
+  }
+
+  function submitSubTestAnswer() {
+    const userAnswer = Number(document.getElementById('sub-answer-input').value);
+    const q = subQuestions[subCurrentIndex];
+    const fb = document.getElementById('sub-feedback');
+    const elapsed = Math.floor((Date.now() - subStartTime) / 1000);
+    clearInterval(subTimerInterval);
+
+    fb.style.display = 'block';
+
+    if (userAnswer === q.answer) {
+      if (elapsed <= SUB_TIME_LIMIT) {
+        fb.textContent = 'رائع لقد اتقنت المهارة (إجابة صحيحة ضمن 60 ثانية).';
+        fb.className = 'feedback ok';
+      } else {
+        fb.textContent = 'إجابتك صحيحة ولكن تدرب على سرعة الحل (تجاوزت 60 ثانية).';
+        fb.className = 'feedback slow';
+      }
+    } else {
+      fb.textContent = 'للأسف اجابتك خاطئة. راجع طريقة الحل الصحيح.';
+      fb.className = 'feedback error';
+    }
+
+    if (subCurrentIndex < subQuestions.length - 1) {
+      subCurrentIndex++;
+      setTimeout(showSubQuestion, 2000);
+    } else {
+      setTimeout(() => alert('انتهى اختبار الطرح.'), 2000);
+    }
+  }
+
+  /* الاختبار النهائي + النتائج */
+  const finalQuestions = [
+    { text: '6 + 7 = ?',   answer: 13,  type: 'جمع' },
+    { text: '45 + 30 = ?', answer: 75,  type: 'جمع' },
+    { text: '120 + 80 = ?',answer: 200, type: 'جمع' },
+    { text: '9 − 3 = ?',   answer: 6,   type: 'طرح' },
+    { text: '60 − 25 = ?', answer: 35,  type: 'طرح' },
+    { text: '300 − 150 = ?',answer:150, type: 'طرح' }
+  ];
+  let finalCurrentIndex = 0;
+  let finalTimerInterval = null;
+  let finalStartTime = null;
+  const FINAL_TIME_LIMIT = 60;
+  const finalResults = [];
+
+  function startFinalTest() {
+    finalCurrentIndex = 0;
+    finalResults.length = 0;
+    showFinalQuestion();
+  }
+
+  function showFinalQuestion() {
+    clearInterval(finalTimerInterval);
+    const q = finalQuestions[finalCurrentIndex];
+    document.getElementById('final-question-text').textContent = q.text;
+    document.getElementById('final-answer-input').value = '';
+    document.getElementById('final-question-index').textContent = finalCurrentIndex + 1;
+    document.getElementById('final-question-time').textContent = '0';
+    document.getElementById('final-feedback').style.display = 'none';
+
+    finalStartTime = Date.now();
+    finalTimerInterval = setInterval(function () {
+      const elapsed = Math.floor((Date.now() - finalStartTime) / 1000);
+      document.getElementById('final-question-time').textContent = elapsed;
+    }, 500);
+  }
+
+  function submitFinalTestAnswer() {
+    const userAnswer = Number(document.getElementById('final-answer-input').value);
+    const q = finalQuestions[finalCurrentIndex];
+    const fb = document.getElementById('final-feedback');
+    const elapsed = Math.floor((Date.now() - finalStartTime) / 1000);
+    clearInterval(finalTimerInterval);
+
+    let status = '';
+    if (userAnswer === q.answer) {
+      if (elapsed <= FINAL_TIME_LIMIT) {
+        status = 'ممتاز (صحيح وسريع)';
+        fb.textContent = 'رائع لقد اتقنت المهارة في هذا السؤال (صحيح ضمن 60 ثانية).';
+        fb.className = 'feedback ok';
+      } else {
+        status = 'صحيح ولكن بطيء';
+        fb.textContent = 'إجابتك صحيحة ولكن تحتاج إلى مزيد من التدريب على سرعة الحل.';
+        fb.className = 'feedback slow';
+      }
+    } else {
+      status = 'خاطئ';
+      fb.textContent = 'للأسف إجابتك خاطئة في هذا السؤال. راجع طريقة الحل الصحيحة.';
+      fb.className = 'feedback error';
+    }
+    fb.style.display = 'block';
+
+    finalResults.push({
+      index: finalCurrentIndex + 1,
+      type: q.type,
+      text: q.text,
+      userAnswer: isNaN(userAnswer) ? '' : userAnswer,
+      correctAnswer: q.answer,
+      time: elapsed,
+      status: status
+    });
+
+    if (finalCurrentIndex < finalQuestions.length - 1) {
+      finalCurrentIndex++;
+      setTimeout(showFinalQuestion, 2000);
+    } else {
+      setTimeout(function () {
+        alert('انتهى الاختبار النهائي. سيتم عرض النتائج النهائية.');
+        fillResultsTable();
+        showSection('results');
+      }, 2000);
+    }
+  }
+
+  function fillResultsTable() {
+    const tbody = document.getElementById('results-table-body');
+    tbody.innerHTML = '';
+
+    let correctCount = 0;
+    let fastAndCorrect = 0;
+
+    finalResults.forEach(function (res) {
+      const tr = document.createElement('tr');
+      function td(v){const c=document.createElement('td');c.textContent=v;tr.appendChild(c);}
+      td(res.index); td(res.type); td(res.text); td(res.userAnswer);
+      td(res.correctAnswer); td(res.time); td(res.status);
+      tbody.appendChild(tr);
+
+      if (res.userAnswer === res.correctAnswer) {
+        correctCount++;
+        if (res.time <= FINAL_TIME_LIMIT) fastAndCorrect++;
+      }
+    });
+
+    const summaryDiv = document.getElementById('results-summary');
+    summaryDiv.style.display = 'block';
+
+    if (correctCount === finalQuestions.length && fastAndCorrect === finalQuestions.length) {
+      summaryDiv.textContent = 'مستواك ممتاز: جميع الإجابات صحيحة وسريعة. أحسنت!';
+    } else if (correctCount === finalQuestions.length && fastAndCorrect < finalQuestions.length) {
+      summaryDiv.textContent = 'إجاباتك صحيحة، ولكن تحتاج إلى مزيد من التدريب على سرعة الحل.';
+    } else if (correctCount >= finalQuestions.length / 2) {
+      summaryDiv.textContent = 'لديك بعض الإجابات الصحيحة، ولكن ما زلت تحتاج إلى مزيد من التدريب. حاول إعادة التدرّب على مسار الجمع والطرح.';
+    } else {
+      summaryDiv.textContent = 'تحتاج إلى إعادة التدرّب من جديد على مهارات الجمع والطرح باستخدام العداد، ثم إعادة الاختبار النهائي.';
+    }
+  }
+  
+  /* فتح وإغلاق مربع حوار تسجيل الدخول */
+function openLoginDialog() {
+  const overlay = document.getElementById('login-modal-overlay');
+  if (overlay) {
+    overlay.style.display = 'flex';
+  }
+}
+
+function closeLoginDialog() {
+  const overlay = document.getElementById('login-modal-overlay');
+  if (overlay) {
+    overlay.style.display = 'none';
+  }
+}
+
+/* معالجة نموذج تسجيل الدخول (تجريبي) */
+function submitLoginForm() {
+  const nameInput = document.getElementById('login-name');
+  const passInput = document.getElementById('login-pass');
+
+  const name = nameInput ? nameInput.value.trim() : '';
+  const pass = passInput ? passInput.value.trim() : '';
+
+  if (!name || !pass) {
+    alert('الرجاء إدخال اسم المستخدم وكلمة المرور.');
+    return;
+  }
+
+  alert('مرحبًا ' + name + ' 👋\nتم تسجيل الدخول (تجريبيًا) بنجاح.');
+  closeLoginDialog();
+}
+  
+  /* فتح مربع حوار الإنهاء */
+function openExitDialog() {
+  const overlay = document.getElementById('exit-modal-overlay');
+  if (overlay) {
+    overlay.style.display = 'flex';
+  }
+}
+
+/* إغلاق مربع حوار الإنهاء */
+function closeExitDialog() {
+  const overlay = document.getElementById('exit-modal-overlay');
+  if (overlay) {
+    overlay.style.display = 'none';
+  }
+}
+
+/* تأكيد الإنهاء */
+function confirmExit() {
+  closeExitDialog();
+
+  // محاولة إغلاق الصفحة (قد يُمنَع من المتصفح)
+  window.open('', '_self', '');
+  window.close();
+
+  // في الغالب لن تُغلق، فننبه الطالبة لإغلاقها يدويًا
+  alert('شكرًا لاستخدامك البرمجية! يمكنك الآن إغلاق الصفحة يدويًا من المتصفح.');
+}
+
+  /* تهيئة الاختبارات عند فتح الصفحة */
+  startAddTest();
+  startSubTest();
+  startFinalTest();
+</script>
+
+</body>
+</html>
